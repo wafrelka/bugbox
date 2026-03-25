@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+
+set -ueo pipefail
+
+CONTEXT="$1"
+NAMESPACE="$2"
+TESTS_DIR="$(dirname "$(readlink -f "$0")")"
+
+k() {
+    kubectl --context="${CONTEXT}" --namespace "${NAMESPACE}" "$@"
+}
+
+run() {
+    # OK: low `app=low-cpu` + standard
+    echo "running test: low \`app=low-cpu\` + standard"
+    k delete deployment --all --wait
+    k apply --server-side -f "${TESTS_DIR}/low.yaml" -l app=low-cpu && sleep 3
+    k apply --server-side -f "${TESTS_DIR}/standard.yaml" && sleep 3
+    k get workloads
+    k wait deployment/standard --for=condition=Available=True --timeout=120s
+
+    # OK: low `app=low-gpu` + standard
+    echo "running test: low \`app=low-gpu\` + standard"
+    k delete deployment --all --wait
+    k apply --server-side -f "${TESTS_DIR}/low.yaml" -l app=low-gpu && sleep 3
+    k apply --server-side -f "${TESTS_DIR}/standard.yaml" && sleep 3
+    k get workloads
+    k wait deployment/standard --for=condition=Available=True --timeout=120s
+
+    # FAIL: low + standard
+    echo "running test: low + standard"
+    k delete deployment --all --wait
+    k apply --server-side -f "${TESTS_DIR}/low.yaml" && sleep 3
+    k apply --server-side -f "${TESTS_DIR}/standard.yaml" && sleep 3
+    k get workloads
+    k wait deployment/standard --for=condition=Available=True --timeout=120s
+}
+
+run

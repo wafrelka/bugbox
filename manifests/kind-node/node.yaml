@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Node
+metadata:
+  labels:
+    kubernetes.io/hostname: kwok-node-1
+    flavor: alpha
+  name: kwok-node-1
+---
+apiVersion: v1
+kind: Node
+metadata:
+  labels:
+    kubernetes.io/hostname: kwok-node-2
+    flavor: alpha
+  name: kwok-node-2

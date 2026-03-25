@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: &name standard
+  namespace: foo
+  labels:
+    app: *name
+    priority: &pri standard
+    kueue.x-k8s.io/queue-name: *pri
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: *name
+  template:
+    metadata:
+      labels:
+        app: *name
+    spec:
+      priorityClassName: *pri
+      containers:
+      - image: registry.k8s.io/pause
+        name: pause
+        resources:
+          limits:
+            nvidia.com/gpu: "8"
+          requests:
+            nvidia.com/gpu: "8"
+            cpu: "5"

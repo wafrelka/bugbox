@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ./namespace.yaml
+- ./priorityclass.yaml
+helmCharts:
+- name: kueue
+  releaseName: kueue
+  namespace: kueue-system
+  repo: oci://registry.k8s.io/kueue/charts
+  version: 0.16.4
+  skipTests: true
+  valuesInline:
+    controllerManager:
+      featureGates:
+      - name: ManagedJobsNamespaceSelectorAlwaysRespected
+        enabled: true
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+    managerConfig:
+      controllerManagerConfigYaml: |-
+        apiVersion: config.kueue.x-k8s.io/v1beta2
+        kind: Configuration
+        admissionFairSharing:
+          usageHalfLifeTime: 168h
+          usageSamplingInterval: 5m
+        managedJobsNamespaceSelector:
+          matchExpressions:
+          - key: kubernetes.io/metadata.name
+            operator: In
+            values:
+            - foo
+        integrations:
+          frameworks:
+          - deployment

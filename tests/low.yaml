@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: &name low-cpu
+  namespace: foo
+  labels:
+    app: *name
+    priority: &pri low
+    kueue.x-k8s.io/queue-name: *pri
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: *name
+  template:
+    metadata:
+      labels:
+        app: *name
+    spec:
+      priorityClassName: *pri
+      containers:
+      - image: registry.k8s.io/pause
+        name: pause
+        resources:
+          requests:
+            cpu: "5"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: &name low-gpu
+  namespace: foo
+  labels:
+    app: *name
+    priority: &pri low
+    kueue.x-k8s.io/queue-name: *pri
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: *name
+  template:
+    metadata:
+      labels:
+        app: *name
+    spec:
+      priorityClassName: *pri
+      containers:
+      - image: registry.k8s.io/pause
+        name: pause
+        resources:
+          limits:
+            nvidia.com/gpu: "8"
+          requests:
+            nvidia.com/gpu: "8"
+            cpu: "10m"

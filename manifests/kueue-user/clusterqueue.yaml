@@ -1,0 +1,63 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: low
+spec:
+  cohortName: cohort
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: foo
+  resourceGroups:
+  - coveredResources:
+    - cpu
+    - memory
+    - nvidia.com/gpu
+    flavors:
+    - name: alpha
+      resources:
+      - name: cpu
+        nominalQuota: "0"
+        borrowingLimit: "16"
+      - name: memory
+        nominalQuota: "0"
+        borrowingLimit: "16Gi"
+      - name: nvidia.com/gpu
+        nominalQuota: "0"
+        borrowingLimit: "16"
+  preemption:
+    reclaimWithinCohort: Any
+    withinClusterQueue: LowerPriority
+    borrowWithinCohort:
+      policy: LowerPriority
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: standard
+spec:
+  cohortName: cohort
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: foo
+  resourceGroups:
+  - coveredResources:
+    - cpu
+    - memory
+    - nvidia.com/gpu
+    flavors:
+    - name: alpha
+      resources:
+      - name: cpu
+        nominalQuota: "0"
+        borrowingLimit: "16"
+      - name: memory
+        nominalQuota: "0"
+        borrowingLimit: "16Gi"
+      - name: nvidia.com/gpu
+        nominalQuota: "0"
+        borrowingLimit: "16"
+  preemption:
+    reclaimWithinCohort: Any
+    withinClusterQueue: LowerPriority
+    borrowWithinCohort:
+      policy: LowerPriority

@@ -1,0 +1,15 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: low
+  namespace: foo
+spec:
+  clusterQueue: low
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: standard
+  namespace: foo
+spec:
+  clusterQueue: standard
