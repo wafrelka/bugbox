@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Node
+metadata:
+  name: PLACEHOLDER
+  annotations:
+    node.alpha.kubernetes.io/ttl: "0"
+    kwok.x-k8s.io/node: fake
+  labels:
+    type: kwok
+spec:
+  taints: # Avoid scheduling actual running pods to fake Node
+  - effect: NoSchedule
+    key: kwok.x-k8s.io/node
+    value: fake
+status:
+  allocatable:
+    cpu: 8
+    memory: 8Gi
+    example.com/device: "8"
+    pods: 110
+  capacity:
+    cpu: 8
+    memory: 8Gi
+    example.com/device: "8"
+    pods: 110
+  phase: Running

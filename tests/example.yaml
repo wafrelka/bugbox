@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: &name example
+  labels:
+    app: *name
+    priority: &pri standard
+    kueue.x-k8s.io/queue-name: &queue default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: *name
+  template:
+    metadata:
+      labels:
+        app: *name
+      annotations:
+        kueue.x-k8s.io/podset-unconstrained-topology: "true"
+    spec:
+      priorityClassName: *pri
+      containers:
+      - image: registry.k8s.io/pause
+        name: pause
+        resources:
+          limits:
+            cpu: "1"
+            example.com/device: "6"
+          requests:
+            cpu: "1"
+            example.com/device: "6"

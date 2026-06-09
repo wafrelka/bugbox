@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ./namespace.yaml
+- ./priorityclass.yaml
+helmCharts:
+- name: kueue
+  releaseName: kueue
+  namespace: kueue-system
+  repo: oci://registry.k8s.io/kueue/charts
+  version: 0.18.0
+  skipTests: true
+  valuesInline:
+    controllerManager:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: ""
+    managerConfig:
+      controllerManagerConfigYaml: |-
+        apiVersion: config.kueue.x-k8s.io/v1beta2
+        kind: Configuration
+        managedJobsNamespaceSelector:
+          matchLabels:
+            example.com/kueue-managed: "true"
+        integrations:
+          frameworks:
+          - "pod"
+          - "statefulset"
+          - "deployment"
+        resources:
+          excludeResourcePrefixes:
+          - example.com/

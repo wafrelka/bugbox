@@ -1,0 +1,13 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: Cohort
+metadata:
+  name: cohort
+spec:
+  resourceGroups:
+  - coveredResources:
+    - cpu
+    flavors:
+    - name: alpha
+      resources:
+      - name: cpu
+        nominalQuota: "0"
